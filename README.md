@@ -125,14 +125,27 @@ window.__TK_SNAPSHOTS = {
 ## 三、安装主题
 
 1. 下载本仓库（`Code` → `Download ZIP`，或 `git clone`）。
-2. 解压后把整个文件夹放到 Gridea 的主题目录：
+2. 解压后把主题文件夹放到 Gridea 的主题目录：
    - Windows：`%USERPROFILE%\Documents\Gridea\themes\`
    - macOS：`~/Documents/Gridea/themes/`
-   - 目录名建议 `paper`
-3. 重启 Gridea，左侧「主题」中选择 **Paper 小羊改**。
-4. 按需在「自定义配置」里改字体、颜色、文案、评论。
+   - 目录名建议 `paper`（用英文，别带空格）
+3. **确认目录层级**（这一步最容易错）。放好后应该是：
 
-> 主题目录里必须有 `config.json`、`templates/`、`assets/`，不要多套一层文件夹。
+   ```
+   Documents\Gridea\themes\paper\
+     ├─ config.json
+     ├─ templates\
+     ├─ assets\
+     ├─ images\
+     └─ favicon.ico
+   ```
+
+   常见错误是解压后变成 `themes\Gridea-themes-paper-main\Gridea-themes-paper-main\config.json` 这种双层目录，Gridea 会认不出来。解决办法：把里层文件整体上移一层，或直接把内层文件夹改名为 `paper` 放进去。
+
+4. 重启 Gridea，左侧「主题」里应能看到 **Paper 小羊改**；选中后点保存。
+5. 在「自定义配置」里按需改字体、颜色、文案，以及评论区（见上文第二部分）。
+
+> 自检：如果「主题」里看不到这个主题，九成是第 3 步的目录层级问题，可按上面结构逐层核对一次。
 
 ---
 
