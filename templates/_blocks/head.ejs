@@ -1,0 +1,61 @@
+<meta charset="utf-8" >
+
+<title><%= siteTitle %></title>
+<meta name="description" content="<%= themeConfig.siteDescription %>">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="shortcut icon" href="<%= themeConfig.domain %>/favicon.ico?v=<%= site.utils.now %>">
+
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.2/css/all.css" integrity="sha384-fnmOCqbTlWIlj8LyTjo7mOUStjsKC4pOpQbqyi7RrhN7udi9RwhKkMHpvLbHG9Sr" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/papercss@1.6.1/dist/paper.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.10.0/katex.min.css">
+<link rel="stylesheet" href="<%= themeConfig.domain %>/styles/main.css">
+
+<%
+  var fc = site.customConfig.fontChoice || 'hand';
+  var fontStacks = {
+    hei:  "'Paper Neucha', Neucha, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif",
+    song: "'Paper Neucha', Neucha, 'Noto Serif SC', 'Songti SC', SimSun, serif",
+    kai:  "'Paper Neucha', Neucha, 'Kaiti SC', STKaiti, KaiTi, serif",
+    sys:  "'Paper Neucha', Neucha, system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif"
+  };
+%>
+<% if (fc !== 'hand' && fontStacks[fc]) { %>
+<style id="font-choice">
+  html[data-font="<%= fc %>"] body,
+  html[data-font="<%= fc %>"] .paper,
+  html[data-font="<%= fc %>"] .article,
+  html[data-font="<%= fc %>"] h1, html[data-font="<%= fc %>"] h2,
+  html[data-font="<%= fc %>"] h3, html[data-font="<%= fc %>"] h4,
+  html[data-font="<%= fc %>"] p, html[data-font="<%= fc %>"] li,
+  html[data-font="<%= fc %>"] a, html[data-font="<%= fc %>"] span,
+  html[data-font="<%= fc %>"] button, html[data-font="<%= fc %>"] input,
+  html[data-font="<%= fc %>"] textarea {
+    font-family: <%- fontStacks[fc] %> !important;
+  }
+</style>
+<script>document.documentElement.setAttribute('data-font', '<%= fc %>');</script>
+<% } %>
+
+<script src="https://cdn.bootcss.com/highlight.js/9.12.0/highlight.min.js"></script>
+
+<link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+
+<% if (site.customConfig.ga) { %>
+<script async src="https://www.googletagmanager.com/gtag/js?id=<%= site.customConfig.ga %>"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', '<%= site.customConfig.ga %>');
+</script>
+<% } %>
+
+<!-- 撕纸毛边滤镜（供 .photo-frame 使用） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;left:-9999px;top:-9999px" aria-hidden="true" focusable="false">
+  <filter id="torn-edge">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.045" numOctaves="4" seed="11" result="noise"></feTurbulence>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+  </filter>
+</svg>

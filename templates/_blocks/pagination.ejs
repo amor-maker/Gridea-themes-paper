@@ -1,0 +1,12 @@
+<nav class="pagination-nav" aria-label="分页导航">
+  <% if (pagination.prev) { %>
+    <a href="<%= pagination.prev %>" class="paper-btn pagination-prev">
+      <%= site.customConfig.prevPageText || '上一页' %>
+    </a>
+  <% } %>
+  <% if (pagination.next) { %>
+    <a href="<%= pagination.next %>" class="paper-btn pagination-next">
+      <%= site.customConfig.nextPageText || '下一页' %>
+    </a>
+  <% } %>
+</nav>

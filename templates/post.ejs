@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html>
+  <head>
+    <%- include('./_blocks/head', { siteTitle: `${post.title} | ${themeConfig.siteName}` }) %>
+  </head>
+  <body>
+
+    <%- include('./_blocks/header') %>
+    <div id="top" class="row site">
+      <div class="sm-12 md-8 col">
+        <div class="paper">
+          <article class="article article-single">
+            <% function postTime(item) { var value = item.date ? new Date(item.date) : null; return value && !isNaN(value.getTime()) ? value.getTime() : 0; } %>
+            <% var numberedPosts = site.posts.slice().sort(function (a, b) { return postTime(a) - postTime(b); }); %>
+            <% var postOrder = numberedPosts.findIndex(function(item) { return item.link === post.link; }); %>
+            <% var postNumber = postOrder >= 0 ? postOrder + 1 : 1; %>
+            <div class="notebook-meta">
+              <span>No. <%= String(postNumber > 0 ? postNumber : 1).padStart(2, '0') %></span>
+              <span>Date. <%= post.dateFormat %></span>
+            </div>
+            <h1><%= post.title %></h1>
+            <p class="article-meta">
+              <% post.tags.forEach(function(tag, tagIndex) { %>
+                <a href="<%= tag.link %>" class="badge <%= ['', 'secondary', 'success', 'warning', 'secondary'][Math.floor(Math.random()*5)] %>">
+                  <%= tag.name %>
+                </a>
+              <% }); %>
+            </p>
+            <% if (post.feature) { %>
+              <div class="post-feature-wrap">
+                <div class="photo-frame">
+                  <span class="tape tape-left"></span>
+                  <span class="tape tape-right"></span>
+                  <img class="feature-image" src="<%= post.feature %>" alt="<%= post.title %>">
+                </div>
+              </div>
+            <% } %>
+            <div class="post-content">
+              <%- post.content %>
+            </div>
+          </article>
+        </div>
+        <% if (post.nextPost && !post.hideInList) { %>
+        <div class="paper" data-aos="fade-in">
+            <div class="next-post">
+              <div class="next">
+                <%= site.customConfig.nextArticleText || '下一篇' %>
+              </div>
+              <a href="<%= post.nextPost.link %>">
+                <h3 class="post-title">
+                  <%= post.nextPost.title %>
+                </h3>
+              </a>
+            </div>
+        </div>
+        <% } %>
+        <%- include('./_blocks/scripts', { isPost: true }) %>
+      </div>
+
+      <%- include('./_blocks/sidebar') %>
+
+    </div>
+  </body>
+</html>

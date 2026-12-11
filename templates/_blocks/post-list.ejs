@@ -1,0 +1,46 @@
+<% function postTime(item) { var value = item.date ? new Date(item.date) : null; return value && !isNaN(value.getTime()) ? value.getTime() : 0; } %>
+<% var numberedPosts = site.posts.slice().sort(function (a, b) { return postTime(a) - postTime(b); }); %>
+<% var displayPosts = posts.slice().sort(function (a, b) { return postTime(b) - postTime(a); }); %>
+<% displayPosts.forEach(function(post, postIndex) { %>
+  <% var orderIndex = numberedPosts.findIndex(function(item) { return item.link === post.link; }); %>
+  <% var postNumber = orderIndex >= 0 ? orderIndex + 1 : postIndex + 1; %>
+  <article class="article<%= post.feature ? ' has-feature' : ' no-feature' %>">
+    <div class="notebook-meta">
+      <span>No. <%= String(postNumber).padStart(2, '0') %></span>
+      <span>Date. <%= post.dateFormat %></span>
+    </div>
+    <div class="article-head">
+      <h2 class="article-title">
+        <a href="<%= post.link %>"><%= post.title %></a>
+      </h2>
+      <p class="article-meta">
+        <% post.tags.forEach(function(tag, tagIndex) { %>
+          <a href="<%= tag.link %>" class="badge <%= ['', 'secondary', 'success', 'warning', 'secondary'][Math.floor(Math.random()*5)] %>">
+            <%= tag.name %>
+          </a>
+        <% }); %>
+      </p>
+    </div>
+    <div class="article-body">
+      <p class="text-lead">
+        <%- post.abstract %>
+      </p>
+    </div>
+    <div class="article-foot">
+      <a href="<%= post.link %>" class="readmore-link">
+        <button>
+          <%= site.customConfig.readMoreText || 'Read More' %>
+        </button>
+      </a>
+    </div>
+    <% if (post.feature) { %>
+      <a href="<%= post.link %>" class="feature-link" title="<%= post.title %>">
+        <div class="photo-frame">
+          <span class="tape tape-left"></span>
+          <span class="tape tape-right"></span>
+          <img class="feature-image" src="<%= post.feature %>" alt="<%= post.title %>">
+        </div>
+      </a>
+    <% } %>
+  </article>
+<% }); %>

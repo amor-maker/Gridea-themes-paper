@@ -1,0 +1,1008 @@
+<script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+<script src="https://cdn.bootcss.com/highlight.js/9.12.0/highlight.min.js"></script>
+<script type="application/javascript">
+    AOS.init();
+    hljs.initHighlightingOnLoad();
+</script>
+
+<%
+  var cc = site.customConfig || {};
+  var isPostPage = (typeof isPost !== 'undefined' && isPost);
+  // 只由主题自己的开关和后端地址决定，不再依赖客户端 Gitalk 的评论总开关
+  var tkOn = isPostPage && cc.twikooSwitch !== false && cc.twikooSwitch !== 'false' && !!cc.twikooEnvId;
+  var tkVer = cc.twikooVersion || '2.0.15';
+  var tkUrl;
+  if (tkVer === 'custom' && cc.twikooCdn) {
+    tkUrl = cc.twikooCdn;
+  } else if (tkVer === 'latest') {
+    tkUrl = 'https://cdn.jsdelivr.net/npm/twikoo@latest/dist/twikoo.min.js';
+  } else {
+    tkUrl = 'https://cdn.jsdelivr.net/npm/twikoo@' + tkVer + '/dist/twikoo.min.js';
+  }
+  var tkFallback = (tkVer === 'latest')
+    ? 'https://unpkg.com/twikoo@latest/dist/twikoo.min.js'
+    : ((tkVer === 'custom') ? '' : 'https://unpkg.com/twikoo@' + tkVer + '/dist/twikoo.min.js');
+%>
+
+<% if (tkOn) { %>
+    <div class="paper twikoo-wrap tk-theme-<%= cc.twikooTheme || 'paper' %> tk-font-<%= cc.twikooFontSize || 'md' %> tk-avatar-<%= cc.twikooAvatar || 'circle' %> tk-av-<%= cc.twikooAvatarSize || 'md' %> tk-nick-<%= cc.twikooNickSize || 'md' %> tk-divider-<%= cc.twikooDivider || 'dashed' %>"
+         style="--tk-accent: <%= cc.twikooAccent || '#8b493d' %>;">
+        <% if (cc.commentTitle) { %>
+            <div class="twikoo-head"><%= cc.commentTitle %></div>
+        <% } %>
+        <div id="tcomment"></div>
+    </div>
+    <style id="twikoo-theme-fit">
+        /* ===== 只作用于 Twikoo 评论区，直角铅笔手绘风，不动主题其他样式 ===== */
+        #tcomment {
+            position: relative;
+            font-family: 'Ma Shan Zheng CJK', 'Paper Neucha', Neucha, KaiTi, STKaiti, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        /* 标题：手写体 + 铅笔红虚线下面线 */
+        .twikoo-wrap .twikoo-head {
+            display: inline-block;
+            margin: 0 0 12px;
+            padding-bottom: 3px;
+            font-size: 1.2rem;
+            line-height: 1.5;
+            border-bottom: 2px dashed rgba(139, 73, 61, 0.55);
+        }
+
+        /* 输入框：纸张底色 + 铅笔石墨线直角框，聚焦换强调色 */
+        #tcomment .tk-input__inner,
+        #tcomment .tk-textarea__inner {
+            color: #292824;
+            background: #fffdf6;
+            border: 2px solid #4a463f;
+            border-radius: 3px;
+            box-shadow: none;
+            outline: none;
+            font-family: inherit;
+        }
+        #tcomment .tk-input__inner:focus,
+        #tcomment .tk-textarea__inner:focus {
+            border-color: var(--tk-accent, #8b493d);
+            box-shadow: 2px 2px 0 rgba(139, 73, 61, 0.16);
+        }
+        #tcomment .tk-input-group__prepend {
+            background: rgba(255, 246, 201, 0.45);
+            border: 2px solid #4a463f;
+            border-right: 0;
+            border-radius: 3px 0 0 3px;
+            color: #5c564c;
+            font-family: inherit;
+        }
+        #tcomment .tk-input--group .tk-input__inner {
+            border-left: 0;
+            border-radius: 0 3px 3px 0;
+        }
+
+        /* 评论区整体：通栏、无外框，保持干净融入主题 */
+        #tcomment {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            padding: 12px 0;
+        }
+
+        /* 评论列表与留言框纵向排列：评论列表在上，留言框在下 */
+        #tcomment .tk-comments {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        #tcomment .tk-comments-container {
+            order: 1 !important;
+            width: 100%;
+            margin-bottom: 20px !important;
+        }
+        #tcomment .tk-submit {
+            order: 2 !important;
+            width: 100%;
+            margin-top: 0 !important;
+            padding-top: 16px;
+            border-top: 2px dashed rgba(74, 70, 63, 0.35);
+        }
+
+        /* 昵称/邮箱/网址：桌面一行并排均分，手机竖排 */
+        #tcomment .tk-meta-input {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 12px !important;
+        }
+        #tcomment .tk-meta-input > .tk-meta-input__item {
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            width: 0 !important;
+        }
+        #tcomment .tk-input, #tcomment .tk-textarea { max-width: 100%; }
+        #tcomment textarea.tk-textarea__inner, #tcomment .tk-textarea {
+            width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        /* 基础按钮：统一去默认阴影 */
+        #tcomment .tk-button { border-radius: 3px; box-shadow: none; }
+        #tcomment .tk-preview, #tcomment .tk-send { flex: 0 0 auto; width: auto; }
+
+        /* 输入区底部按钮行：图标占左，预览/发送成对靠右 */
+        #tcomment .tk-row.actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-left: 0;
+            margin-right: 0;
+            width: 100%;
+        }
+        #tcomment .tk-row-actions-start {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        /* 主按钮（预览/发送/搜索/登录）：铅笔直角框 + 斜线排线纹理 */
+        #tcomment .tk-send,
+        #tcomment .tk-preview,
+        #tcomment .tk-comments-search .tk-button,
+        #tcomment .tk-admin .tk-input-group__append .tk-button {
+            color: #282621;
+            background: #fff6c9 repeating-linear-gradient(45deg, rgba(74, 70, 63, 0.08) 0 2px, transparent 2px 7px);
+            border: 2px solid #4a463f;
+            border-radius: 3px;
+            box-shadow: 2px 2px 0 rgba(74, 70, 63, 0.18);
+            transform: none;
+            font-family: inherit;
+        }
+        #tcomment .tk-send:not(.is-disabled):hover,
+        #tcomment .tk-preview:not(.is-disabled):hover,
+        #tcomment .tk-comments-search .tk-button:hover,
+        #tcomment .tk-admin .tk-input-group__append .tk-button:hover {
+            color: #8b493d;
+            background: #ffed9f repeating-linear-gradient(45deg, rgba(74, 70, 63, 0.08) 0 2px, transparent 2px 7px);
+        }
+        #tcomment .tk-send.is-disabled {
+            opacity: 0.55;
+            box-shadow: none;
+        }
+
+        /* 预览面板：通栏纸卡，铅笔虚线框，深色文字 */
+        #tcomment .tk-preview-container {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 8px 0 0;
+            padding: 10px 12px;
+            color: #2f2c27;
+            background: #fffdf6;
+            border: 1.5px dashed rgba(74, 70, 63, 0.4);
+            border-radius: 3px;
+        }
+        .twikoo-wrap.tk-theme-plain #tcomment .tk-preview-container { background: #ffffff; }
+
+        /* 表情/图片面板：限制在屏幕内，图标按钮加大点击区 */
+        #tcomment .OwO-body {
+            max-width: calc(100vw - 16px);
+            overflow-x: auto;
+        }
+        #tcomment .OwO-item { cursor: pointer; }
+        #tcomment .OwO-item:hover { background: rgba(139, 73, 61, 0.08); }
+        #tcomment .tk-submit-action-icon {
+            min-width: 24px;
+            min-height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        #tcomment .tk-comment .tk-actions { margin-left: 12px; }
+
+        /* 表情/图片/Markdown、点赞/踩/回复等图标按钮：保持无阴影干净 */
+        #tcomment .tk-submit-action-icon,
+        #tcomment .tk-action-icon,
+        #tcomment .tk-comments-actions .tk-icon {
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+        }
+
+        /* 强调色用于昵称、链接；排序标签做成铅笔直角小标签 */
+        #tcomment .tk-nick, #tcomment .tk-nick a { color: var(--tk-accent, #8b493d); }
+        #tcomment .tk-content a { color: var(--tk-accent, #8b493d); }
+        #tcomment .tk-sort-item {
+            border: 1.5px solid rgba(74, 70, 63, 0.45);
+            border-radius: 3px;
+            padding: 1px 10px;
+            transition: none;
+        }
+        #tcomment .tk-sort-item:hover { color: var(--tk-accent, #8b493d); }
+        #tcomment .tk-sort-item.__active {
+            color: var(--tk-accent, #8b493d);
+            background: #fff6c9 repeating-linear-gradient(45deg, rgba(74, 70, 63, 0.07) 0 2px, transparent 2px 7px);
+            border-color: var(--tk-accent, #8b493d);
+        }
+
+        /* 评论工具行允许换行，防溢出 */
+        #tcomment .tk-comments-title { flex-wrap: wrap; gap: 6px 10px; }
+        #tcomment .tk-comments-actions { flex-wrap: wrap; }
+        #tcomment .tk-comments-actions .tk-icon[data-tk-refresh] { cursor: pointer; }
+
+        /* 评论条目：铅笔分隔线，头像配石墨线框 */
+        #tcomment .tk-comment { border-bottom: 1.5px dashed rgba(74, 70, 63, 0.3); }
+        .twikoo-wrap.tk-divider-solid #tcomment .tk-comment { border-bottom: 1px solid rgba(74, 70, 63, 0.28); }
+        .twikoo-wrap.tk-divider-none #tcomment .tk-comment { border-bottom: 0; }
+        #tcomment .tk-avatar-img {
+            background: #fffdf6;
+            border: 2px solid rgba(74, 70, 63, 0.6);
+            border-radius: 50%;
+        }
+        .twikoo-wrap.tk-avatar-rounded #tcomment .tk-avatar-img { border-radius: 4px; }
+        .twikoo-wrap.tk-avatar-square #tcomment .tk-avatar-img { border-radius: 2px; }
+
+        /* 管理/设置面板：固定居中弹出，铅笔纸卡，不再跑到页面底部 */
+        #tcomment .tk-admin-container { position: static; height: 0; overflow: visible; }
+        #tcomment .tk-admin {
+            position: fixed;
+            top: 10vh;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 520px;
+            max-width: 92vw;
+            max-height: 72vh;
+            overflow-y: auto;
+            margin: 0;
+            padding: 16px;
+            color: #2f2c27;
+            background: #fdfaf1;
+            border: 2px solid #4a463f;
+            border-radius: 3px;
+            box-shadow: 4px 4px 0 rgba(74, 70, 63, 0.2);
+            z-index: 300;
+        }
+        /* 面板内所有文字统一深墨色，防止浅色文字被纸色底吃掉 */
+        #tcomment .tk-admin * { color: #2f2c27; }
+        #tcomment .tk-admin .tk-input__inner,
+        #tcomment .tk-admin .tk-textarea__inner {
+            color: #292824;
+            background: #fffdf6;
+        }
+        #tcomment .tk-admin.__show { visibility: visible; }
+        #tcomment .tk-admin .tk-loading-mask { display: none !important; }
+
+        /* 字号档位 */
+        .twikoo-wrap.tk-font-sm #tcomment { font-size: 13px; }
+        .twikoo-wrap.tk-font-lg #tcomment { font-size: 17px; }
+
+        /* 素白纸配色 */
+        .twikoo-wrap.tk-theme-plain #tcomment .tk-admin,
+        .twikoo-wrap.tk-theme-plain #tcomment .tk-input__inner,
+        .twikoo-wrap.tk-theme-plain #tcomment .tk-textarea__inner { background: #ffffff; }
+
+        @media (max-width: 768px) {
+            #tcomment { padding: 8px 0; }
+            #tcomment .tk-comments-container { margin-bottom: 12px !important; }
+            #tcomment .tk-submit { padding-top: 12px; }
+            #tcomment .tk-meta-input { flex-direction: column !important; gap: 10px !important; }
+            #tcomment .tk-meta-input > .tk-meta-input__item { width: 100% !important; flex: 0 0 auto !important; }
+            #tcomment .tk-meta-input__item .tk-input-group__prepend { padding-left: 8px; padding-right: 8px; }
+            #tcomment .tk-row.actions { flex-wrap: wrap; gap: 6px; }
+            #tcomment .tk-preview, #tcomment .tk-send { padding-left: 12px; padding-right: 12px; }
+            #tcomment .tk-comments-search { flex-wrap: nowrap; }
+            #tcomment .tk-comments-search .tk-input { flex: 1 1 0; min-width: 0; }
+            /* 评论条目：更紧凑 */
+            #tcomment .tk-comment { padding: 8px 0; }
+            #tcomment .tk-comments-title { row-gap: 4px; }
+            /* 管理面板 */
+            #tcomment .tk-admin { padding: 14px 12px; max-width: 94vw; }
+            #tcomment .tk-admin .tk-password { flex-wrap: wrap; }
+            #tcomment .tk-admin .tk-input-group__append { width: 100%; margin-top: 6px; }
+            #tcomment .tk-admin .tk-input-group__append .tk-button { width: 100%; }
+        }
+
+        /* ===== 评论条目：头像、正文、图片的排布与移动端裁切修正 ===== */
+        /* Twikoo 默认给正文加了 500px 上限并隐藏溢出，长图会被拦腰截断 */
+        #tcomment .tk-content,
+        #tcomment .tk-content-expand {
+            max-height: none !important;
+            overflow: visible !important;
+        }
+        #tcomment .tk-content img {
+            display: block;
+            max-width: 100% !important;
+            max-height: 70vh !important;
+            width: auto;
+            height: auto !important;
+            margin: 8px 0;
+            border: 2px solid rgba(74, 70, 63, 0.55);
+            border-radius: 2px;
+            background: #fffdf6;
+            object-fit: contain;
+        }
+        /* 表情不能套用上面的图片框 */
+        #tcomment .tk-content .tk-owo-emotion,
+        #tcomment .tk-owo-emotion,
+        #tcomment .tk-content .vemoji {
+            display: inline-block;
+            max-width: 1.6em !important;
+            max-height: 1.6em !important;
+            margin: 0 2px;
+            border: 0;
+            vertical-align: -0.25em;
+        }
+        /* 头像：容器不再裁边，图片按容器尺寸内缩，避免只剩半个圆 */
+        #tcomment .tk-avatar {
+            flex: 0 0 auto;
+            margin-right: 12px;
+            overflow: visible;
+            border-radius: 50%;
+            background: transparent;
+        }
+        #tcomment .tk-avatar .tk-avatar-img {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        /* 两栏排布：正文自适应，长链接与长单词强制换行 */
+        #tcomment .tk-comment {
+            align-items: flex-start;
+            padding: 14px 0;
+        }
+        #tcomment .tk-content {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        #tcomment .tk-nick-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 10px;
+        }
+        #tcomment .tk-actions,
+        #tcomment .tk-comments-actions,
+        #tcomment .tk-row.actions {
+            flex-wrap: wrap;
+            gap: 6px 12px;
+        }
+        /* 楼中楼：缩进清楚，不再重复分割线 */
+        #tcomment .tk-replies {
+            max-height: none !important;
+            overflow: visible !important;
+            margin-top: 8px;
+        }
+        #tcomment .tk-replies .tk-comment {
+            padding: 10px 0 0;
+            border-bottom: 0;
+        }
+        #tcomment .tk-replies .tk-content {
+            font-size: 0.92em;
+        }
+        @media (max-width: 768px) {
+            #tcomment .tk-comment {
+                padding: 10px 0;
+                gap: 8px;
+            }
+            #tcomment .tk-avatar {
+                margin-right: 8px;
+            }
+            #tcomment .tk-content {
+                font-size: 14px;
+                line-height: 1.7;
+            }
+            #tcomment .tk-content img {
+                max-height: 56vh !important;
+                margin: 6px 0;
+            }
+            #tcomment .tk-comments-title {
+                font-size: 14px;
+            }
+            #tcomment .tk-nick-line {
+                gap: 4px 8px;
+            }
+            #tcomment .tk-actions {
+                margin-left: 0;
+            }
+        }
+
+        /* ===== 头像与留言图片：沿用主题的相纸语气，只做等比缩略，不扭曲图像 ===== */
+        #tcomment .tk-avatar {
+            transform: none;
+        }
+        #tcomment .tk-avatar .tk-avatar-img {
+            border: 2px solid #41403e;
+            border-radius: 48% 52% 51% 49% / 51% 49% 52% 48%;
+            background: #fffdf6;
+            box-shadow: 1px 1px 0 rgba(65, 64, 62, 0.22);
+            filter: none;
+        }
+        /* 头像档位：不管圆形还是方形，边角都做成手绘的歪一点 */
+        .twikoo-wrap.tk-avatar-circle #tcomment .tk-avatar-img {
+            border-radius: 48% 52% 51% 49% / 51% 49% 52% 48% !important;
+        }
+        .twikoo-wrap.tk-avatar-rounded #tcomment .tk-avatar-img {
+            border-radius: 11px 4px 13px 5px / 5px 12px 4px 11px !important;
+        }
+        .twikoo-wrap.tk-avatar-square #tcomment .tk-avatar-img {
+            border-radius: 10px 3px 12px 4px / 4px 11px 3px 10px !important;
+        }
+        /* 留言图片：与文章插图同一套手绘边框（2px 墨线 + 不规则圆角），只做等比缩略 */
+        #tcomment .tk-content img:not(.tk-owo-emotion):not(.vemoji) {
+            max-width: min(100%, 300px) !important;
+            max-height: 210px !important;
+            width: auto !important;
+            height: auto !important;
+            margin: 10px 0;
+            border: 2px solid #41403e;
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            object-fit: contain;
+        }
+        /* 表情图不受相纸样式影响 */
+        #tcomment .tk-content img.tk-owo-emotion,
+        #tcomment .tk-content img.vemoji {
+            display: inline-block;
+            max-width: 1.6em !important;
+            max-height: 1.6em !important;
+            margin: 0 2px;
+            padding: 0;
+            border: 0;
+            background: none;
+            box-shadow: none;
+            transform: none;
+        }
+        #tcomment .tk-comment,
+        #tcomment .tk-content,
+        #tcomment .tk-content-expand,
+        #tcomment .tk-replies {
+            max-height: none !important;
+            overflow: visible !important;
+        }
+        @media (max-width: 768px) {
+            #tcomment .tk-content img:not(.tk-owo-emotion):not(.vemoji) {
+                max-width: 100% !important;
+                max-height: 180px !important;
+            }
+        }
+
+        /* ===== 与文章插图同一套手绘边框：2px 墨线 + 不规则圆角 ===== */
+        .paper.twikoo-wrap {
+            --tk-av: 46px;          /* 头像尺寸，由主题设置“头像大小”覆盖 */
+            --tk-nick: 1.12em;      /* 昵称相对正文的倍数，由“昵称字号”覆盖 */
+            border: 2px solid #41403e;
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            box-shadow: 10px 18px 26px -18px rgba(52, 49, 44, 0.35);
+        }
+        /* 头像大小档位 */
+        .paper.twikoo-wrap.tk-av-sm { --tk-av: 38px; }
+        .paper.twikoo-wrap.tk-av-lg { --tk-av: 56px; }
+        /* 昵称字号档位 */
+        .paper.twikoo-wrap.tk-nick-sm { --tk-nick: 0.98em; }
+        .paper.twikoo-wrap.tk-nick-lg { --tk-nick: 1.32em; }
+        /* 昵称：比正文略大一号，与时间、徽标基线对齐 */
+        #tcomment .tk-nick,
+        #tcomment .tk-nick a {
+            font-size: var(--tk-nick, 1.12em);
+            line-height: 1.35;
+        }
+        /* 所有头像（评论条目与留言框）统一读同一个尺寸变量 */
+        #tcomment .tk-avatar {
+            width: var(--tk-av, 46px) !important;
+            height: var(--tk-av, 46px) !important;
+            flex: 0 0 var(--tk-av, 46px) !important;
+        }
+        @media (max-width: 768px) {
+            .paper.twikoo-wrap { --tk-av: 38px; }
+            .paper.twikoo-wrap.tk-av-sm { --tk-av: 32px; }
+            .paper.twikoo-wrap.tk-av-lg { --tk-av: 46px; }
+        }
+        /* 输入框只保留一层线，去掉内外重复边框造成的错位 */
+        #tcomment .tk-input--group,
+        #tcomment .tk-input-group {
+            border: 2px solid #41403e;
+            border-radius: 18px 6px 16px 8px / 8px 16px 6px 18px;
+            background: #fffdf6;
+            overflow: hidden;
+        }
+        #tcomment .tk-input--group .tk-input__inner,
+        #tcomment .tk-input-group .tk-input__inner {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            height: 28px;
+            padding: 0 10px;
+        }
+        #tcomment .tk-input-group__prepend {
+            background: rgba(255, 246, 201, 0.55);
+            border-right: 1px dashed rgba(74, 70, 63, 0.35);
+            padding: 0 10px;
+        }
+        #tcomment .tk-textarea {
+            border: 2px solid #41403e;
+            border-radius: 20px 10px 18px 12px / 12px 18px 10px 20px;
+            background: #fffdf6;
+            width: 100% !important;
+            box-sizing: border-box;
+        }
+        #tcomment .tk-textarea .tk-textarea__inner {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 8px 10px 22px;
+        }
+        #tcomment .tk-input__count {
+            right: 10px;
+            bottom: 6px;
+        }
+        /* 昵称/邮箱/网址这一行：三格等宽、与正文左缘对齐 */
+        #tcomment .tk-submit .tk-avatar {
+            width: var(--tk-av, 46px);
+            height: var(--tk-av, 46px);
+            flex: 0 0 var(--tk-av, 46px);
+            margin-right: 12px;
+        }
+        #tcomment .tk-submit .tk-col {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        #tcomment .tk-meta-input {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 10px;
+        }
+        #tcomment .tk-meta-input > .tk-meta-input__item {
+            flex: 1 1 0;
+            min-width: 0;
+            width: auto !important;
+            margin: 0 !important;
+        }
+        #tcomment .tk-row.actions {
+            align-items: center;
+            gap: 8px 12px;
+        }
+        @media (max-width: 768px) {
+            #tcomment .tk-submit .tk-avatar {
+                width: var(--tk-av, 38px);
+                height: var(--tk-av, 38px);
+                flex: 0 0 var(--tk-av, 38px);
+                margin-right: 8px;
+            }
+            #tcomment .tk-meta-input {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            #tcomment .tk-meta-input > .tk-meta-input__item {
+                flex: 1 1 100%;
+                width: 100% !important;
+            }
+        }
+
+        /* ===== 离线快照提示与“重新连接”按钮 ===== */
+        .tk-offline-tip {
+            margin: 10px 0 14px;
+            padding: 8px 12px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #7a5c3e;
+            background: #fff8dc;
+            border: 1.5px dashed rgba(139, 73, 61, 0.45);
+            border-radius: 3px;
+        }
+        .tk-offline-tip .tk-retry-link {
+            margin-left: 10px;
+            padding: 2px 9px;
+            font: inherit;
+            color: #8b493d;
+            background: #fffdf6;
+            border: 1.5px solid rgba(139, 73, 61, 0.75);
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .tk-offline-tip .tk-retry-link:hover {
+            background: #f7e9c4;
+        }
+        .tk-img-offline {
+            display: inline-block;
+            margin: 8px 0;
+            padding: 6px 10px;
+            font-size: 13px;
+            color: #7a5c3e;
+            background: #fffdf6;
+            border: 1.5px dashed rgba(74, 70, 63, 0.4);
+            border-radius: 3px;
+        }
+        .tk-img-offline a { color: #8b493d; margin-left: 4px; }
+    </style>
+    <script>
+        (function () {
+            var box = document.getElementById('tcomment');
+            if (!box) return;
+
+            var envId = '<%= cc.twikooEnvId %>';
+            var lang = '<%= cc.twikooLang || "zh-CN" %>';
+            var pageSize = parseInt('<%= cc.twikooPageSize || 10 %>', 10) || 10;
+            var pathMode = '<%= cc.twikooPathMode || "path" %>';
+            var commentPath = pathMode === 'full'
+                ? (location.origin + location.pathname + location.search)
+                : location.pathname;
+
+            var sources = ['<%= tkUrl %>'];
+            <% if (tkFallback) { %>
+            sources.push('<%= tkFallback %>');
+            <% } %>
+            var tried = 0;
+
+            var snap = null;
+            var snapLoading = false;
+            var snapQueue = [];
+            var shimmed = false;
+            var imgErrorBound = false;
+            var mode = 'probing';
+            var retrying = false;
+            var attempt = 0;
+            var tipEl = null;
+            var sdkLoading = false;
+            var realFetch = window.fetch ? window.fetch.bind(window) : null;
+
+            function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+            function snapshotKey() {
+                var p = commentPath;
+                try { if (/^https?:/i.test(p)) p = new URL(p).pathname; } catch (e) {}
+                p = p.replace(/\/index\.html?$/i, '/');
+                var m = p.match(/\/post\/([^/]+)\/?$/);
+                if (m) p = '/post/' + m[1];
+                return p.replace(/\/+$/, '');
+            }
+
+            function pickSnapshot() {
+                var store = window.__TK_SNAPSHOTS;
+                if (!store || !store.comments) return null;
+                var key = snapshotKey();
+                var entry = store.comments[commentPath] || store.comments[key] || null;
+                if (!entry && key) entry = store.comments[key + '/'] || null;
+                return entry ? { config: store.config || {}, comments: entry } : null;
+            }
+
+            function loadSnapshot(cb) {
+                if (snap) { cb(true); return; }
+                if (window.__TK_SNAPSHOTS) { snap = pickSnapshot(); cb(!!snap); return; }
+                snapQueue.push(cb);
+                if (snapLoading) return;
+                snapLoading = true;
+                var s = document.createElement('script');
+                s.src = '/twikoo-offline.js';
+                s.async = true;
+                s.onload = function () {
+                    snapLoading = false;
+                    snap = pickSnapshot();
+                    var q = snapQueue; snapQueue = [];
+                    q.forEach(function (fn) { fn(!!snap); });
+                };
+                s.onerror = function () {
+                    snapLoading = false;
+                    var q = snapQueue; snapQueue = [];
+                    q.forEach(function (fn) { fn(false); });
+                };
+                document.head.appendChild(s);
+            }
+
+            function offlineCall(req) {
+                var ev = req && req.event;
+                if (ev === 'GET_CONFIG') {
+                    var cfg = (snap && snap.config) ? clone(snap.config) : {};
+                    cfg.IS_ADMIN = false;
+                    return { code: 0, config: cfg, accessToken: '' };
+                }
+                if (ev === 'GET_PASSWORD_STATUS') {
+                    return { code: 0, status: false, version: '' };
+                }
+                if (ev === 'COMMENT_GET') {
+                    var list = (snap && snap.comments) ? clone(snap.comments) : [];
+                    var kw = (req.keyword || '').trim();
+                    if (kw) {
+                        list = list.filter(function (c) {
+                            var hit = (c.comment || '').indexOf(kw) >= 0;
+                            if (!hit && c.replies) {
+                                hit = c.replies.some(function (r) { return (r.comment || '').indexOf(kw) >= 0; });
+                            }
+                            return hit;
+                        });
+                    }
+                    var sort = req.sort || 'newest';
+                    list.sort(function (a, b) {
+                        if (sort === 'popular') {
+                            var d = (b.like || 0) - (a.like || 0);
+                            if (d) return d;
+                        }
+                        return sort === 'oldest' ? a.created - b.created : b.created - a.created;
+                    });
+                    return { code: 0, data: list, count: list.length, more: false, accessToken: '' };
+                }
+                return { code: 1000, message: '当前是离线快照：评论可以看，发言和登录需要连通评论服务。' };
+            }
+
+            function installShim() {
+                if (shimmed || !snap || !realFetch) return false;
+                shimmed = true;
+                window.fetch = function (input, init) {
+                    var url = typeof input === 'string' ? input : (input && input.url) || '';
+                    var method = (init && init.method) || (input && input.method) || 'GET';
+                    if (url && url.replace(/\/+$/, '') === envId.replace(/\/+$/, '')
+                        && String(method).toUpperCase() === 'POST') {
+                        var body = {};
+                        try { body = JSON.parse((init && init.body) || '{}'); } catch (e) {}
+                        var payload = offlineCall(body);
+                        return Promise.resolve(new Response(JSON.stringify(payload), {
+                            status: 200,
+                            headers: { 'Content-Type': 'application/json' }
+                        }));
+                    }
+                    return realFetch.apply(this, arguments);
+                };
+                if (!imgErrorBound) {
+                    imgErrorBound = true;
+                    document.addEventListener('error', function (e) {
+                        var img = e.target;
+                        if (!img || img.tagName !== 'IMG' || !img.closest || !img.closest('#tcomment')) return;
+                        if (img.getAttribute('data-offline-fallback')) return;
+                        img.setAttribute('data-offline-fallback', '1');
+                        var span = document.createElement('span');
+                        span.className = 'tk-img-offline';
+                        span.appendChild(document.createTextNode('图片未加载 '));
+                        var a = document.createElement('a');
+                        a.href = img.currentSrc || img.src || '#';
+                        a.target = '_blank';
+                        a.rel = 'noopener';
+                        a.textContent = '打开原图';
+                        span.appendChild(a);
+                        if (img.parentNode) img.parentNode.replaceChild(span, img);
+                    }, true);
+                }
+                return true;
+            }
+
+            function uninstallShim() {
+                if (shimmed && realFetch) {
+                    window.fetch = realFetch;
+                    shimmed = false;
+                }
+            }
+
+            function fallbackToOffline(msg) {
+                if (snap && mode === 'offline') {
+                    showTip(msg);
+                    return;
+                }
+                if (snap) {
+                    startOffline(msg);
+                    return;
+                }
+                loadSnapshot(function (found) {
+                    if (found) {
+                        startOffline(msg);
+                    } else {
+                        mode = 'offline';
+                        showTip('仍无法连接评论服务，也没有可用的离线快照。');
+                    }
+                });
+            }
+
+            function retryConnect() {
+                if (retrying) return;
+                retrying = true;
+                var seq = ++attempt;
+                showTip('正在重新连接评论服务…');
+                probe(8000).then(function (ok) {
+                    if (seq !== attempt) return;
+                    retrying = false;
+                    if (ok) {
+                        startLive();
+                    } else {
+                        fallbackToOffline('仍无法连接评论服务，已继续显示离线快照。');
+                    }
+                });
+            }
+
+            function showTip(text) {
+                if (!tipEl) {
+                    tipEl = document.createElement('div');
+                    tipEl.className = 'tk-offline-tip';
+                    box.parentNode.insertBefore(tipEl, box);
+                }
+                tipEl.textContent = '';
+                var label = document.createElement('span');
+                label.textContent = text;
+                tipEl.appendChild(label);
+                var retryBtn = document.createElement('button');
+                retryBtn.type = 'button';
+                retryBtn.className = 'tk-retry-link';
+                retryBtn.textContent = '重新连接';
+                retryBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    retryConnect();
+                });
+                tipEl.appendChild(retryBtn);
+            }
+
+            function hideTip() {
+                if (tipEl && tipEl.parentNode) tipEl.parentNode.removeChild(tipEl);
+                tipEl = null;
+            }
+
+            function initTwikoo() {
+                box.innerHTML = '';
+                try {
+                    twikoo.init({
+                        envId: envId,
+                        el: '#tcomment',
+                        path: commentPath,
+                        lang: lang,
+                        pageSize: pageSize
+                    });
+                } catch (error) {
+                    console.error('Twikoo init failed:', error);
+                    fail('评论初始化失败，请检查主题里的后端地址。');
+                }
+            }
+
+            function fail(msg) {
+                box.innerHTML = '<div class="tk-load-fail">' + msg + '</div>';
+            }
+
+            function loadNext() {
+                if (tried >= sources.length) {
+                    fail('评论加载失败：CDN 或后端无法访问，请稍后刷新重试。');
+                    return;
+                }
+                var url = sources[tried++];
+                var s = document.createElement('script');
+                s.src = url;
+                s.async = true;
+                s.onload = function () {
+                    if (window.twikoo) { initTwikoo(); }
+                    else { loadNext(); }
+                };
+                s.onerror = loadNext;
+                document.body.appendChild(s);
+            }
+
+            function ensureSdk() {
+                if (window.twikoo) { initTwikoo(); return; }
+                if (sdkLoading) return;
+                sdkLoading = true;
+                var s = document.createElement('script');
+                s.src = '/twikoo.min.js';
+                s.async = true;
+                s.onload = function () {
+                    sdkLoading = false;
+                    if (window.twikoo) { initTwikoo(); }
+                    else { loadNext(); }
+                };
+                s.onerror = function () {
+                    sdkLoading = false;
+                    loadNext();
+                };
+                document.body.appendChild(s);
+            }
+
+            function startOffline(msg) {
+                mode = 'offline';
+                if (!snap) {
+                    showTip('未连上评论服务，本地离线快照也没有找到。');
+                    return;
+                }
+                installShim();
+                showTip(msg || '未连上评论服务，已载入离线快照：评论可浏览，发言、登录需联网。');
+                ensureSdk();
+            }
+
+            function startLive() {
+                mode = 'online';
+                uninstallShim();
+                hideTip();
+                ensureSdk();
+            }
+
+            function probe(timeout) {
+                if (!realFetch) return Promise.resolve(false);
+                return new Promise(function (resolve) {
+                    var done = false;
+                    var timer = setTimeout(function () {
+                        if (done) return;
+                        done = true;
+                        resolve(false);
+                    }, timeout);
+                    realFetch(envId, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ event: 'GET_CONFIG' }),
+                        cache: 'no-store'
+                    }).then(function (r) { return r.json(); }).then(function (j) {
+                        if (done) return;
+                        done = true;
+                        clearTimeout(timer);
+                        resolve(!!(j && j.code === 0));
+                    }).catch(function () {
+                        if (done) return;
+                        done = true;
+                        clearTimeout(timer);
+                        resolve(false);
+                    });
+                });
+            }
+
+            function getActionIcons(actions) {
+                var icons = [];
+                if (!actions) return icons;
+                for (var i = 0; i < actions.children.length; i++) {
+                    var child = actions.children[i];
+                    if (child.classList && child.classList.contains('tk-icon')) icons.push(child);
+                }
+                return icons;
+            }
+
+            function findRefreshIcon(target) {
+                if (!target || !target.closest) return null;
+                var actions = target.closest('.tk-comments-actions');
+                if (!actions || !box.contains(actions)) return null;
+                var icons = getActionIcons(actions);
+                if (icons.length < 2) return null;
+                // Twikoo 2.x 的顺序是：搜索、刷新、管理（管理入口可能不显示）
+                var refresh = icons[1];
+                return (refresh === target || refresh.contains(target)) ? refresh : null;
+            }
+
+            function markRefreshIcon() {
+                var actions = box.querySelector('.tk-comments-actions');
+                var icons = getActionIcons(actions);
+                if (icons.length < 2) return;
+                var refresh = icons[1];
+                if (!refresh || refresh.getAttribute('data-tk-refresh')) return;
+                refresh.setAttribute('data-tk-refresh', '1');
+                refresh.setAttribute('title', '刷新评论并尝试连接后端');
+                refresh.setAttribute('aria-label', '刷新评论并尝试连接后端');
+                refresh.style.cursor = 'pointer';
+            }
+
+            if (window.MutationObserver) {
+                new MutationObserver(markRefreshIcon).observe(box, {
+                    childList: true,
+                    subtree: true
+                });
+            }
+            markRefreshIcon();
+
+            box.addEventListener('click', function (e) {
+                if (retrying) return;
+                var refresh = findRefreshIcon(e.target);
+                if (!refresh) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                retryConnect();
+            }, true);
+
+            var initSeq = ++attempt;
+            probe(6000).then(function (ok) {
+                if (initSeq !== attempt) return;
+                if (ok) {
+                    startLive();
+                } else {
+                    loadSnapshot(function () { startOffline(); });
+                }
+            });
+        })();
+    </script>
+<% } %>
+
+<% if (site.customConfig.ga) { %>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=<%= site.customConfig.ga %>"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '<%= site.customConfig.ga %>');
+    </script>
+<% } %>

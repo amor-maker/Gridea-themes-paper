@@ -1,0 +1,406 @@
+{
+  "name": "Paper 小羊改",
+  "version": "1.1.0",
+  "author": "EryouHao",
+  "customConfig": [
+    {
+      "name": "twikooSwitch",
+      "label": "开启评论区",
+      "group": "评论",
+      "value": true,
+      "type": "switch",
+      "note": "独立开关，不再依赖客户端的 Gitalk / Disqus 设置"
+    },
+    {
+      "name": "twikooEnvId",
+      "label": "Twikoo 后端地址",
+      "group": "评论",
+      "value": "",
+      "type": "input",
+      "note": "自建服务填 https:// 开头的地址；腾讯云 CloudBase 填环境 ID"
+    },
+    {
+      "name": "twikooVersion",
+      "label": "Twikoo 版本",
+      "group": "评论",
+      "value": "2.0.15",
+      "type": "select",
+      "options": [
+        {
+          "label": "2.0.15（与当前后端一致，推荐）",
+          "value": "2.0.15"
+        },
+        {
+          "label": "最新 2.x（自动跟随）",
+          "value": "latest"
+        },
+        {
+          "label": "2.0.20（2.x 尝鲜）",
+          "value": "2.0.20"
+        },
+        {
+          "label": "1.6.44（旧版，仅适配旧后端）",
+          "value": "1.6.44"
+        },
+        {
+          "label": "自定义 CDN 地址",
+          "value": "custom"
+        }
+      ],
+      "note": "前端版本要与后端主版本保持一致：2.x 后端选 2.0.x；1.6.x 后端选 1.6.44。加载失败会自动回退到 unpkg 同版本"
+    },
+    {
+      "name": "twikooCdn",
+      "label": "自定义 CDN",
+      "group": "评论",
+      "value": "",
+      "type": "input",
+      "note": "仅当版本选择“自定义 CDN 地址”时生效，填 twikoo.min.js 的完整链接"
+    },
+    {
+      "name": "commentTitle",
+      "label": "评论区标题",
+      "group": "评论",
+      "value": "留言簿",
+      "type": "input",
+      "note": "显示在评论框上方，留空则不显示"
+    },
+    {
+      "name": "twikooLang",
+      "label": "界面语言",
+      "group": "评论",
+      "value": "zh-CN",
+      "type": "select",
+      "options": [
+        {
+          "label": "简体中文",
+          "value": "zh-CN"
+        },
+        {
+          "label": "繁體中文",
+          "value": "zh-TW"
+        },
+        {
+          "label": "English",
+          "value": "en"
+        }
+      ],
+      "note": "评论区按钮与提示文字的语言"
+    },
+    {
+      "name": "twikooPageSize",
+      "label": "每页评论条数",
+      "group": "评论",
+      "value": "10",
+      "type": "input",
+      "note": "默认 10 条，建议 5–20"
+    },
+    {
+      "name": "twikooPathMode",
+      "label": "评论归属方式",
+      "group": "评论",
+      "value": "path",
+      "type": "select",
+      "options": [
+        {
+          "label": "按文章路径（推荐）",
+          "value": "path"
+        },
+        {
+          "label": "按完整网址",
+          "value": "full"
+        }
+      ],
+      "note": "换域名后想保留原评论，选“按文章路径”"
+    },
+    {
+      "name": "twikooTheme",
+      "label": "评论配色",
+      "group": "评论样式",
+      "value": "paper",
+      "type": "select",
+      "options": [
+        {
+          "label": "手帐纸张（与主题一致）",
+          "value": "paper"
+        },
+        {
+          "label": "素白纸",
+          "value": "plain"
+        }
+      ],
+      "note": "只影响评论区内部面板底色，不改动主题样式"
+    },
+    {
+      "name": "twikooAccent",
+      "label": "强调色",
+      "group": "评论样式",
+      "value": "#8b493d",
+      "type": "input",
+      "card": "color",
+      "note": "昵称、链接与当前排序使用的主色"
+    },
+    {
+      "name": "twikooFontSize",
+      "label": "评论字号",
+      "group": "评论样式",
+      "value": "md",
+      "type": "select",
+      "options": [
+        {
+          "label": "小",
+          "value": "sm"
+        },
+        {
+          "label": "标准",
+          "value": "md"
+        },
+        {
+          "label": "大",
+          "value": "lg"
+        }
+      ],
+      "note": "评论区正文的字号档位"
+    },
+    {
+      "name": "twikooAvatar",
+      "label": "头像形状",
+      "group": "评论样式",
+      "value": "circle",
+      "type": "select",
+      "options": [
+        {
+          "label": "圆形头像",
+          "value": "circle"
+        },
+        {
+          "label": "圆角方形",
+          "value": "rounded"
+        },
+        {
+          "label": "方形贴纸",
+          "value": "square"
+        }
+      ],
+      "note": "配合手帐贴纸感，可选圆角或方形"
+    },
+    {
+      "name": "twikooAvatarSize",
+      "label": "头像大小",
+      "group": "评论样式",
+      "value": "md",
+      "type": "select",
+      "options": [
+        {
+          "label": "小（38px）",
+          "value": "sm"
+        },
+        {
+          "label": "标准（46px，默认）",
+          "value": "md"
+        },
+        {
+          "label": "大（56px）",
+          "value": "lg"
+        }
+      ],
+      "note": "评论头像与留言框头像的尺寸，手机端按同一档位等比缩小"
+    },
+    {
+      "name": "twikooNickSize",
+      "label": "昵称字号",
+      "group": "评论样式",
+      "value": "md",
+      "type": "select",
+      "options": [
+        {
+          "label": "小",
+          "value": "sm"
+        },
+        {
+          "label": "标准（略大于正文，默认）",
+          "value": "md"
+        },
+        {
+          "label": "大",
+          "value": "lg"
+        }
+      ],
+      "note": "昵称相对评论正文的放大倍数，会跟随“评论字号”一起缩放"
+    },
+    {
+      "name": "twikooDivider",
+      "label": "评论分隔线",
+      "group": "评论样式",
+      "value": "dashed",
+      "type": "select",
+      "options": [
+        {
+          "label": "手绘虚线",
+          "value": "dashed"
+        },
+        {
+          "label": "实线",
+          "value": "solid"
+        },
+        {
+          "label": "不显示",
+          "value": "none"
+        }
+      ],
+      "note": "评论之间的分隔方式"
+    },
+    {
+      "name": "fontChoice",
+      "label": "正文字体",
+      "group": "字体",
+      "value": "hand",
+      "type": "select",
+      "options": [
+        {
+          "label": "手写体（默认，毛笔手写）",
+          "value": "hand"
+        },
+        {
+          "label": "宋体",
+          "value": "song"
+        },
+        {
+          "label": "黑体",
+          "value": "hei"
+        },
+        {
+          "label": "楷体",
+          "value": "kai"
+        },
+        {
+          "label": "系统默认",
+          "value": "sys"
+        }
+      ],
+      "note": "只切换中文字体，字母和数字保持主题原手写体"
+    },
+    {
+      "name": "readMoreText",
+      "label": "Read More",
+      "group": "文案",
+      "value": "Read More",
+      "type": "input",
+      "note": "列表卡片按钮文字"
+    },
+    {
+      "name": "nextArticleText",
+      "label": "下一篇",
+      "group": "文案",
+      "value": "下一篇",
+      "type": "input",
+      "note": "文章底部下一篇提示"
+    },
+    {
+      "name": "prevPageText",
+      "label": "上一页",
+      "group": "文案",
+      "value": "上一页",
+      "type": "input",
+      "note": "分页按钮"
+    },
+    {
+      "name": "nextPageText",
+      "label": "下一页",
+      "group": "文案",
+      "value": "下一页",
+      "type": "input",
+      "note": "分页按钮"
+    },
+    {
+      "name": "latestArticleText",
+      "label": "最新文章",
+      "group": "文案",
+      "value": "最新文章",
+      "type": "input",
+      "note": "侧边栏标题"
+    },
+    {
+      "name": "tagListText",
+      "label": "标签列表",
+      "group": "文案",
+      "value": "标签列表",
+      "type": "input",
+      "note": "侧边栏标题"
+    },
+    {
+      "name": "contentBgColor",
+      "label": "内容区背景色",
+      "group": "颜色",
+      "value": "#ffffff",
+      "type": "input",
+      "card": "color",
+      "note": "颜色字符串:（如：#EEEEEE、rgba(255, 255, 255, 0.9)）"
+    },
+    {
+      "name": "navBgColor",
+      "label": "导航栏背景色",
+      "group": "颜色",
+      "value": "#ffffff",
+      "type": "input",
+      "card": "color",
+      "note": "颜色字符串:（如：#EEEEEE、rgba(255, 255, 255, 0.9)）"
+    },
+    {
+      "name": "github",
+      "label": "Github",
+      "group": "社交",
+      "value": "",
+      "type": "input",
+      "note": "链接地址"
+    },
+    {
+      "name": "twitter",
+      "label": "Twitter",
+      "group": "社交",
+      "value": "",
+      "type": "input",
+      "note": "链接地址"
+    },
+    {
+      "name": "weibo",
+      "label": "微博",
+      "group": "社交",
+      "value": "",
+      "type": "input",
+      "note": "链接地址"
+    },
+    {
+      "name": "zhihu",
+      "label": "知乎",
+      "group": "社交",
+      "value": "",
+      "type": "input",
+      "note": "链接地址"
+    },
+    {
+      "name": "facebook",
+      "label": "Facebook",
+      "group": "社交",
+      "value": "",
+      "type": "input",
+      "note": "链接地址"
+    },
+    {
+      "name": "customCss",
+      "label": "自定义CSS",
+      "group": "自定义样式",
+      "value": "",
+      "type": "textarea",
+      "note": ""
+    },
+    {
+      "name": "ga",
+      "label": "跟踪 ID",
+      "group": "谷歌统计",
+      "value": "",
+      "type": "input",
+      "note": "UA-xxxxxxxxx-x"
+    }
+  ]
+}

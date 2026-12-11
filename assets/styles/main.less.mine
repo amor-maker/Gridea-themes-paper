@@ -1,0 +1,254 @@
+@import "_core/colors";
+@import "_core/github";
+
+body {
+  background-image: url('../media/images/geometry2.png');
+}
+
+#top {
+  max-width: 1440px;
+  margin-top: 3rem;
+}
+
+article .article-meta a {
+  color: #ffffff;
+}
+.sidebar {
+  .sidebar-title {
+    margin-bottom: 24px;
+  }
+  ul {
+    padding-left: 0px;
+  }
+  li {
+    margin-bottom: 16px;
+  }
+  a.badge {
+    background-image: none;
+    margin: 4px;
+    color: #ffffff;
+  }
+}
+
+.info-container {
+  text-align: center;
+  .avatar {
+    width: 120px;
+    height: 120px;
+    border-top-left-radius: 185px 160px;
+    border-top-right-radius: 200px 195px;
+    border-bottom-right-radius: 160px 195px;
+    border-bottom-left-radius: 185px 190px;
+    margin-bottom: 24px;
+  }
+}
+
+.social-container {
+  margin-top: 24px;
+  a {
+    background-image: none;
+    margin: 4px;
+  }
+}
+
+.tags-container {
+  a {
+    margin: 8px;
+    background-image: none;
+    color: #ffffff;
+  }
+}
+
+.readmore-link {
+  background-image: none;
+}
+
+h1 {
+  font-size: 3.5rem;
+}
+
+article .article-title, h2 {
+  font-size: 2.5rem;
+}
+
+nav ul.inline li a {
+  display: block;
+}
+
+/* ===== 列表：封面照片置于标题一侧（撕纸相框） ===== */
+.article {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.article-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.feature-link {
+  flex: 0 0 240px;
+  background-image: none;
+  margin-top: 8px;
+}
+
+.photo-frame {
+  position: relative;
+  background: #ffffff;
+  padding: 10px 10px 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  transform: rotate(-2deg);
+  filter: url(#torn-edge);
+}
+
+.feature-image {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  background: #eeeeee;
+}
+
+.tape {
+  position: absolute;
+  top: -10px;
+  width: 64px;
+  height: 20px;
+  background: rgba(255, 235, 130, 0.75);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.tape-left {
+  left: -12px;
+  transform: rotate(-38deg);
+}
+
+.tape-right {
+  right: -12px;
+  transform: rotate(38deg);
+}
+
+/* ===== 文章页：封面相框居中 ===== */
+.article-single {
+  display: block;
+}
+
+.post-feature-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 18px 0 26px;
+}
+
+.post-feature-wrap .photo-frame {
+  width: ~"min(72%, 380px)";
+  transform: rotate(-1.5deg);
+}
+
+.post-feature-wrap .feature-image {
+  height: auto;
+  max-height: 260px;
+}
+
+/* ===== 正文排版保护 ===== */
+.post-content {
+  overflow-wrap: break-word;
+}
+
+.post-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.post-content table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.post-content pre {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* ===== Twikoo 评论区 ===== */
+.twikoo-wrap {
+  margin-top: 24px;
+  padding: 20px 16px;
+}
+
+/* ===== 移动端适配 ===== */
+@media (max-width: 768px) {
+  #top {
+    margin-top: 4.2rem;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  body {
+    font-size: 15px;
+  }
+  h1 {
+    font-size: 1.9rem;
+    line-height: 1.35;
+  }
+  article .article-title,
+  h2 {
+    font-size: 1.45rem;
+    line-height: 1.4;
+  }
+  h3 {
+    font-size: 1.2rem;
+  }
+  .article {
+    padding: 16px 14px;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 4px 14px;
+  }
+  .feature-link {
+    flex: 0 0 100px;
+    margin-top: 2px;
+  }
+  .photo-frame {
+    padding: 5px 5px 7px;
+    transform: rotate(1deg);
+  }
+  .tape {
+    top: -7px;
+    width: 36px;
+    height: 12px;
+  }
+  .tape-left {
+    left: -8px;
+  }
+  .tape-right {
+    right: -8px;
+  }
+  .feature-image {
+    height: 76px;
+  }
+  .post-feature-wrap .photo-frame {
+    width: 86%;
+  }
+  .info-container .avatar {
+    width: 88px;
+    height: 88px;
+    margin-bottom: 12px;
+  }
+  .sidebar {
+    margin-top: 8px;
+  }
+  .sidebar li {
+    margin-bottom: 10px;
+  }
+  .post-content table,
+  .post-content pre {
+    font-size: 13px;
+  }
+  .twikoo-wrap {
+    margin-top: 16px;
+    padding: 12px 10px;
+  }
+}
