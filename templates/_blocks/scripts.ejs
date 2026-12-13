@@ -615,41 +615,42 @@
         }
         .tk-img-offline a { color: #8b493d; margin-left: 4px; }
 
-        /* ===== 手机端评论头部：昵称和操作按钮保持横排，避免逐字竖排 ===== */
+        /* ===== 手机端评论头部：昵称完整显示，操作按钮单独占一行 ===== */
         @media (max-width: 768px) {
             #tcomment .tk-comment { word-break: normal; }
             #tcomment .tk-main { min-width: 0; }
             #tcomment .tk-meta {
                 align-items: center;
                 min-width: 0;
+                gap: 2px 8px;
             }
             #tcomment .tk-nick,
             #tcomment .tk-nick-link,
             #tcomment .tk-nick a {
                 display: inline-block;
-                flex: 0 1 auto;
-                max-width: 100%;
+                flex: 0 0 auto;
+                max-width: none;
                 min-width: 0;
                 white-space: nowrap;
                 word-break: keep-all;
-                overflow-wrap: normal;
-                overflow: hidden;
-                text-overflow: ellipsis;
+                overflow: visible;
+                text-overflow: clip;
                 vertical-align: bottom;
             }
             #tcomment .tk-comment:hover .tk-actions,
             #tcomment .tk-actions[style*="display: inline"],
             #tcomment .tk-actions[style*="display:inline"] {
-                display: inline-flex !important;
+                display: flex !important;
+                flex: 0 0 100%;
                 flex-direction: row;
-                flex-wrap: nowrap;
+                flex-wrap: wrap;
                 align-items: center;
-                gap: 2px 10px;
-                margin-left: 6px;
+                gap: 4px 12px;
+                margin-left: 0;
+                margin-top: 2px;
                 max-width: 100%;
-                overflow-x: auto;
+                overflow: visible;
                 white-space: nowrap;
-                -webkit-overflow-scrolling: touch;
             }
             #tcomment .tk-actions button,
             #tcomment .tk-actions a,
@@ -662,8 +663,6 @@
                 word-break: keep-all;
                 writing-mode: horizontal-tb;
             }
-            #tcomment .tk-actions,
-            #tcomment .tk-row.actions { white-space: nowrap; }
         }
     </style>
     <script>
