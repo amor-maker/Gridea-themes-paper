@@ -614,6 +614,57 @@
             border-radius: 3px;
         }
         .tk-img-offline a { color: #8b493d; margin-left: 4px; }
+
+        /* ===== 手机端评论头部：昵称和操作按钮保持横排，避免逐字竖排 ===== */
+        @media (max-width: 768px) {
+            #tcomment .tk-comment { word-break: normal; }
+            #tcomment .tk-main { min-width: 0; }
+            #tcomment .tk-meta {
+                align-items: center;
+                min-width: 0;
+            }
+            #tcomment .tk-nick,
+            #tcomment .tk-nick-link,
+            #tcomment .tk-nick a {
+                display: inline-block;
+                flex: 0 1 auto;
+                max-width: 100%;
+                min-width: 0;
+                white-space: nowrap;
+                word-break: keep-all;
+                overflow-wrap: normal;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                vertical-align: bottom;
+            }
+            #tcomment .tk-comment:hover .tk-actions,
+            #tcomment .tk-actions[style*="display: inline"],
+            #tcomment .tk-actions[style*="display:inline"] {
+                display: inline-flex !important;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                align-items: center;
+                gap: 2px 10px;
+                margin-left: 6px;
+                max-width: 100%;
+                overflow-x: auto;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+            }
+            #tcomment .tk-actions button,
+            #tcomment .tk-actions a,
+            #tcomment .tk-actions span,
+            #tcomment .tk-row.actions button,
+            #tcomment .tk-row.actions a,
+            #tcomment .tk-row.actions span {
+                flex: 0 0 auto;
+                white-space: nowrap;
+                word-break: keep-all;
+                writing-mode: horizontal-tb;
+            }
+            #tcomment .tk-actions,
+            #tcomment .tk-row.actions { white-space: nowrap; }
+        }
     </style>
     <script>
         (function () {

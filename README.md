@@ -10,7 +10,9 @@
 
 > 在 EryouHao 的 Paper 主题基础上重制的 Gridea 主题：手帐纸张质感、胶带贴照片、手写字体，并把 **Twikoo 评论**做成了开箱可用的独立模块。
 
-- 当前版本：**1.1.0**
+**在线 Demo：** <https://lcn7arp6vsjf.doubao.link/app/app_17kqkr667tg/>
+
+- 当前版本：**1.1.1**
 - 适用：Gridea 客户端（主题目录结构 `config.json` + `templates/*.ejs` + `assets/`）
 
 ---
@@ -178,6 +180,11 @@ window.__TK_SNAPSHOTS = {
 二次分发请保留原作者署名。若原主题另有许可条款，以原主题许可为准。
 
 ## 更新日志
+
+**1.1.1**
+- 修复手机端 Twikoo 评论区昵称被挤成竖排的问题
+- 修复手机端评论操作按钮（显示 / 隐藏 / 删除）逐字竖排的问题
+- README 增加在线 Demo 链接
 
 **1.1.0**
 - Twikoo 评论改为主题内独立模块（不再依赖客户端 Gitalk / Disqus 设置）
