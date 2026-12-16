@@ -1,3 +1,57 @@
+<!-- ===== 页面加载动画：笔记本 + 铅笔 ===== -->
+<style id="pb-loader-style">
+#pb-loader{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#d8d1c6 radial-gradient(circle at 50% 40%,#eae4d6 0%,#d5cec1 78%);font-family:"Ma Shan Zheng","Patrick Hand SC","Neucha",KaiTi,STKaiti,"Kaiti SC","Segoe UI",sans-serif;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s ease}
+#pb-loader.pb-on{opacity:1;visibility:visible}
+#pb-loader.pb-off{opacity:0;visibility:hidden;pointer-events:none}
+.pb-card{position:relative;width:min(286px,76vw);box-sizing:border-box;padding:19px 20px 16px;background:#fffdf6;border:2px solid #41403e;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;box-shadow:7px 9px 0 rgba(65,64,62,.14),0 20px 34px -16px rgba(52,49,44,.5);transform:rotate(-.9deg)}
+.pb-tape{position:absolute;top:-11px;left:50%;width:74px;height:20px;margin-left:-37px;background:rgba(245,224,138,.86);box-shadow:0 1px 2px rgba(65,64,62,.18);transform:rotate(2.5deg)}
+.pb-paper{position:relative;height:88px;margin:2px 0 14px;border:1.5px solid rgba(65,64,62,.6);border-radius:3px;background:#fffef9 repeating-linear-gradient(to bottom,transparent 0 21px,rgba(74,107,124,.24) 21px 22px);overflow:hidden}
+.pb-paper:before{content:"";position:absolute;top:0;bottom:0;left:32px;width:1.5px;background:rgba(139,73,61,.45)}
+.pb-write{position:absolute;left:38px;top:33px;width:calc(100% - 76px);height:2.5px;border-radius:2px;background:#41403e;transform-origin:left center;transform:scaleX(0);animation:pb-write 1.9s cubic-bezier(.5,.05,.35,.95) infinite}
+.pb-pencil{position:absolute;top:22px;left:34px;width:58px;height:14px;filter:drop-shadow(1px 2px 0 rgba(65,64,62,.22));animation:pb-slide 1.9s cubic-bezier(.5,.05,.35,.95) infinite}
+.pb-pencil i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#e8b24a 0 76%,#d39a35 76% 84%,#f2d8a8 84% 94%,#41403e 94% 100%);clip-path:polygon(0 6%,88% 6%,100% 50%,88% 94%,0 94%);transform:rotate(7deg)}
+.pb-text{font-size:20px;line-height:1.2;color:#41403e;letter-spacing:1.5px;text-align:center;white-space:nowrap}
+.pb-dots i{font-style:normal;display:inline-block;opacity:.2;animation:pb-dot 1.4s ease-in-out infinite}
+.pb-dots i:nth-child(2){animation-delay:.2s}
+.pb-dots i:nth-child(3){animation-delay:.4s}
+.pb-bar{position:relative;height:7px;margin-top:12px;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(65,64,62,.16) 0 5px,transparent 5px 9px);overflow:hidden}
+.pb-bar span{position:absolute;top:0;bottom:0;left:0;width:42%;border-radius:4px;background:repeating-linear-gradient(120deg,#8b493d 0 6px,#a55b4b 6px 12px);animation:pb-bar 1.9s ease-in-out infinite}
+@keyframes pb-write{0%{transform:scaleX(0);opacity:1}78%{transform:scaleX(1);opacity:1}92%{transform:scaleX(1);opacity:0}100%{transform:scaleX(1);opacity:0}}
+@keyframes pb-slide{0%{left:34px;opacity:0}8%{opacity:1}78%{left:calc(100% - 92px);opacity:1}92%{opacity:0}100%{left:34px;opacity:0}}
+@keyframes pb-dot{0%,100%{opacity:.2;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
+@keyframes pb-bar{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){#pb-loader *{animation-duration:3.8s !important}}
+</style>
+<div id="pb-loader" role="status" aria-live="polite" aria-label="页面加载中">
+  <div class="pb-card">
+    <span class="pb-tape"></span>
+    <div class="pb-paper">
+      <span class="pb-write"></span>
+      <span class="pb-pencil"><i></i></span>
+    </div>
+    <div class="pb-text">正在翻开页面<span class="pb-dots"><i>.</i><i>.</i><i>.</i></span></div>
+    <div class="pb-bar"><span></span></div>
+  </div>
+</div>
+<script>
+(function(){
+  var l=document.getElementById('pb-loader');
+  if(!l) return;
+  var shown=false, finished=false;
+  function remove(){ if(l && l.parentNode) l.parentNode.removeChild(l); }
+  var timer=setTimeout(function(){ if(!finished){ shown=true; l.classList.add('pb-on'); } },150);
+  function hide(){
+    if(finished) return;
+    finished=true;
+    clearTimeout(timer);
+    if(shown){ l.classList.remove('pb-on'); setTimeout(remove,700); } else { remove(); }
+  }
+  if(document.readyState==='complete'){ hide(); return; }
+  window.addEventListener('load', hide);
+  setTimeout(hide, 9000);
+})();
+</script>
+<!-- ===== 加载动画结束 ===== -->
 <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
 <script src="https://cdn.bootcss.com/highlight.js/9.12.0/highlight.min.js"></script>
 <script type="application/javascript">
