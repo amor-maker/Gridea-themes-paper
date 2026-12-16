@@ -14,12 +14,12 @@
 .pb-dots i{font-style:normal;display:inline-block;opacity:.2;animation:pb-dot 1.4s ease-in-out infinite}
 .pb-dots i:nth-child(2){animation-delay:.2s}
 .pb-dots i:nth-child(3){animation-delay:.4s}
-.pb-bar{position:relative;height:7px;margin-top:12px;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(65,64,62,.16) 0 5px,transparent 5px 9px);overflow:hidden}
-.pb-bar span{position:absolute;top:0;bottom:0;left:0;width:42%;border-radius:4px;background:repeating-linear-gradient(120deg,#8b493d 0 6px,#a55b4b 6px 12px);animation:pb-bar 1.9s ease-in-out infinite}
+.pb-bar{display:flex;gap:3px;height:12px;margin-top:12px}
+.pb-bar i{flex:1 1 0;height:100%;border-radius:2px;background:rgba(65,64,62,.15);transition:background .12s linear}
+.pb-bar i.on{background:#8b493d}
 @keyframes pb-write{0%{transform:scaleX(0);opacity:1}78%{transform:scaleX(1);opacity:1}92%{transform:scaleX(1);opacity:0}100%{transform:scaleX(1);opacity:0}}
 @keyframes pb-slide{0%{left:36px;opacity:0}8%{opacity:1}78%{left:calc(100% - 98px);opacity:1}92%{opacity:0}100%{left:36px;opacity:0}}
 @keyframes pb-dot{0%,100%{opacity:.2;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
-@keyframes pb-bar{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){#pb-loader *{animation-duration:3.8s !important}}
 </style>
 <div id="pb-loader" role="status" aria-live="polite" aria-label="Loading">
@@ -30,15 +30,24 @@
       <span class="pb-pencil"><i></i></span>
     </div>
     <div class="pb-text">Loading<span class="pb-dots"><i>.</i><i>.</i><i>.</i></span></div>
-    <div class="pb-bar"><span></span></div>
+    <div class="pb-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 </div>
 <script>
 (function(){
   var l=document.getElementById('pb-loader');
   if(!l) return;
+  var cells=l.querySelectorAll('.pb-bar i');
+  var ck=0;
+  var barTimer=setInterval(function(){
+    if(ck>=cells.length){
+      for(var i=0;i<cells.length;i++) cells[i].classList.remove('on');
+      ck=0; return;
+    }
+    cells[ck++].classList.add('on');
+  },110);
   var shown=false, finished=false;
-  function remove(){ if(l && l.parentNode) l.parentNode.removeChild(l); }
+  function remove(){ if(l && l.parentNode) l.parentNode.removeChild(l); clearInterval(barTimer); }
   var timer=setTimeout(function(){ if(!finished){ shown=true; l.classList.add('pb-on'); } },150);
   function hide(){
     if(finished) return;
