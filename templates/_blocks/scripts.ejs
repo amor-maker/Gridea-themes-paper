@@ -1,24 +1,26 @@
 <!-- ===== 页面加载动画：笔记本 + 铅笔 ===== -->
 <style id="pb-loader-style">
-#pb-loader{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#d8d1c6 radial-gradient(circle at 50% 40%,#eae4d6 0%,#d5cec1 78%);font-family:"Patrick Hand SC","Neucha","Ma Shan Zheng",KaiTi,STKaiti,"Kaiti SC","Segoe UI",sans-serif;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s ease}
+#pb-loader{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#d8d1c6 radial-gradient(circle at 50% 40%,#eae4d6 0%,#d5cec1 78%);font-family:'Ma Shan Zheng CJK','Paper Neucha',Neucha,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s ease}
 #pb-loader.pb-on{opacity:1;visibility:visible}
 #pb-loader.pb-off{opacity:0;visibility:hidden;pointer-events:none}
 .pb-card{position:relative;width:min(286px,76vw);box-sizing:border-box;padding:19px 20px 16px;background:#fffdf6;border:2px solid #41403e;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;box-shadow:7px 9px 0 rgba(65,64,62,.14),0 20px 34px -16px rgba(52,49,44,.5);transform:rotate(-.9deg)}
 .pb-tape{position:absolute;top:-11px;left:50%;width:74px;height:20px;margin-left:-37px;background:rgba(245,224,138,.86);box-shadow:0 1px 2px rgba(65,64,62,.18);transform:rotate(2.5deg)}
 .pb-paper{position:relative;height:88px;margin:2px 0 14px;border:1.5px solid rgba(65,64,62,.6);border-radius:3px;background:#fffef9 repeating-linear-gradient(to bottom,transparent 0 21px,rgba(74,107,124,.24) 21px 22px);overflow:hidden}
 .pb-paper:before{content:"";position:absolute;top:0;bottom:0;left:32px;width:1.5px;background:rgba(139,73,61,.45)}
-.pb-write{position:absolute;left:38px;top:42px;width:calc(100% - 76px);height:2.5px;border-radius:2px;background:#41403e;transform-origin:left center;transform:scaleX(0);animation:pb-write 1.9s cubic-bezier(.5,.05,.35,.95) infinite}
-.pb-pencil{position:absolute;top:25px;left:36px;width:60px;height:15px;filter:drop-shadow(1px 2px 0 rgba(65,64,62,.22));animation:pb-slide 1.9s cubic-bezier(.5,.05,.35,.95) infinite}
-.pb-pencil i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#41403e 0 5%,#f2d8a8 5% 16%,#e8b24a 16% 100%);clip-path:polygon(0 50%,12% 0,100% 0,100% 100%,12% 100%);transform:rotate(-18deg)}
-.pb-text{font-family:"Patrick Hand SC","Neucha","Ma Shan Zheng",KaiTi,sans-serif;font-size:19px;line-height:1.2;color:#4a463f;letter-spacing:1.2px;text-align:center;white-space:nowrap}
+.pb-scribble{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pb-scribble path{fill:none;stroke:#41403e;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:pb-draw 2.4s cubic-bezier(.34,.03,.24,1) infinite}
+.pb-pen{position:absolute;left:0;top:0;width:0;height:0;offset-path:path("M 38 43 L 204 43");offset-rotate:0deg;offset-distance:0%;animation:pb-trace 2.4s cubic-bezier(.34,.03,.24,1) infinite;will-change:offset-distance}
+.pb-pencil{position:absolute;left:-2px;top:-16.6px;width:60px;height:15px;filter:drop-shadow(1px 2px 0 rgba(65,64,62,.22));pointer-events:none}
+.pb-pencil i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#41403e 0 5%,#f2d8a8 5% 16%,#e8b24a 16% 100%);clip-path:polygon(0 50%,12% 0,100% 0,100% 100%,12% 100%);transform:rotate(-18deg);transform-origin:50% 50%}
+.pb-text{font-family:'Ma Shan Zheng CJK','Paper Neucha',Neucha,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:21px;line-height:1.2;color:#4a463f;letter-spacing:1.4px;text-align:center;white-space:nowrap}
 .pb-dots i{font-style:normal;display:inline-block;opacity:.2;animation:pb-dot 1.4s ease-in-out infinite}
 .pb-dots i:nth-child(2){animation-delay:.2s}
 .pb-dots i:nth-child(3){animation-delay:.4s}
 .pb-bar{display:flex;gap:3px;height:12px;margin-top:12px}
 .pb-bar i{flex:1 1 0;height:100%;border-radius:2px;background:rgba(65,64,62,.15);transition:background .12s linear}
 .pb-bar i.on{background:#8b493d}
-@keyframes pb-write{0%{transform:scaleX(0);opacity:1}78%{transform:scaleX(1);opacity:1}92%{transform:scaleX(1);opacity:0}100%{transform:scaleX(1);opacity:0}}
-@keyframes pb-slide{0%{left:36px;opacity:0}8%{opacity:1}78%{left:calc(100% - 98px);opacity:1}92%{opacity:0}100%{left:36px;opacity:0}}
+@keyframes pb-draw{0%{stroke-dashoffset:100;opacity:0}4%{stroke-dashoffset:100;opacity:1}76%{stroke-dashoffset:0;opacity:1}88%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes pb-trace{0%{offset-distance:0%;opacity:0}4%{offset-distance:0%;opacity:1}76%{offset-distance:100%;opacity:1}88%{offset-distance:100%;opacity:0}100%{offset-distance:100%;opacity:0}}
 @keyframes pb-dot{0%,100%{opacity:.2;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){#pb-loader *{animation-duration:3.8s !important}}
 </style>
@@ -26,8 +28,8 @@
   <div class="pb-card">
     <span class="pb-tape"></span>
     <div class="pb-paper">
-      <span class="pb-write"></span>
-      <span class="pb-pencil"><i></i></span>
+      <svg class="pb-scribble" aria-hidden="true"><path id="pb-scribble-path" pathLength="100" d="M 38 43 L 204 43"/></svg>
+      <span class="pb-pen"><span class="pb-pencil"><i></i></span></span>
     </div>
     <div class="pb-text">Loading<span class="pb-dots"><i>.</i><i>.</i><i>.</i></span></div>
     <div class="pb-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -46,6 +48,28 @@
     }
     cells[ck++].classList.add('on');
   },110);
+  var paper=l.querySelector('.pb-paper'), pen=l.querySelector('.pb-pen'), sp=l.querySelector('#pb-scribble-path');
+  function layoutScribble(){
+    if(!paper||!pen||!sp) return;
+    var w=paper.clientWidth||242;
+    var x0=38, x1=Math.max(x0+70,w-38), span=x1-x0, y=43, amp=6.2, waves=2.2, n=8, pts=[];
+    for(var i=0;i<=n;i++){
+      var t=i/n, env=Math.sin(Math.PI*t);
+      var yy=y-amp*Math.sin(t*Math.PI*2*waves)*Math.pow(env,.55);
+      pts.push([x0+span*t, yy]);
+    }
+    var d='M '+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+    for(var k=0;k<pts.length-1;k++){
+      var p0=pts[Math.max(0,k-1)],p1=pts[k],p2=pts[k+1],p3=pts[Math.min(pts.length-1,k+2)];
+      var c1x=p1[0]+(p2[0]-p0[0])/6,c1y=p1[1]+(p2[1]-p0[1])/6;
+      var c2x=p2[0]-(p3[0]-p1[0])/6,c2y=p2[1]-(p3[1]-p1[1])/6;
+      d+=' C '+c1x.toFixed(1)+' '+c1y.toFixed(1)+' '+c2x.toFixed(1)+' '+c2y.toFixed(1)+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1);
+    }
+    sp.setAttribute('d',d);
+    pen.style.offsetPath='path("'+d+'")';
+  }
+  layoutScribble();
+  window.addEventListener('resize',layoutScribble);
   var shown=false, finished=false;
   function remove(){ if(l && l.parentNode) l.parentNode.removeChild(l); clearInterval(barTimer); }
   var timer=setTimeout(function(){ if(!finished){ shown=true; l.classList.add('pb-on'); } },150);
